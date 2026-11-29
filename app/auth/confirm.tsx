@@ -6,7 +6,7 @@ import { supabase } from "../../lib/supabase";
 export default function EmailConfirmationScreen() {
   const params = useLocalSearchParams<{ code?: string | string[]; error?: string | string[]; error_description?: string | string[] }>();
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
-  const linkError = Array.isArray(params.error_description) ? params.error_description[0] : params.error_description;
+  const linkError = (Array.isArray(params.error_description) ? params.error_description[0] : params.error_description) || (Array.isArray(params.error) ? params.error[0] : params.error);
   const [checking, setChecking] = useState(true);
   const [confirmed, setConfirmed] = useState(false);
   const [message, setMessage] = useState("");

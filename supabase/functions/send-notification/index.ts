@@ -100,6 +100,11 @@ Deno.serve(async (req: Request) => {
       if (allowed) { title = "Встреча отменена"; message = "Организатор отменил встречу. Открой чат, чтобы увидеть подробности."; }
     }
     if (!allowed) return jsonResponse({ error: "Notification relationship not verified" }, 403);
+    if (!message.trim()) return jsonResponse({ success: true, delivered: 0, skipped: "empty_message" });
+
+    const { data: budget, error: budgetError } = await admin.rpc("consume_push_notification_budget", { p_user_id: user.id });
+    if (budgetError) throw budgetError;
+    if (Number(budget) > 60) return jsonResponse({ error: "Notification rate limit exceeded" }, 429);
 
     const { data: tokens, error: tokenError } = await admin.from("push_tokens").select("expo_push_token").eq("user_id",recipientId);
     if (tokenError) throw tokenError;
